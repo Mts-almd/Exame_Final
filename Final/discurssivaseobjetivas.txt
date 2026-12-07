@@ -1,0 +1,156 @@
+Manoel Mateus de Almeida, 202421731
+Parte 1 - Questões objetivas (2,0 pontos)
+1-D
+2-B
+3-C
+4-A
+
+Parte 2 - Questões discursivas (6,0 pontos)
+
+5- O Back-end é a parte do sistema responsável pelo processamento das informações, execução das regras de negócio, comunicação com o banco de dados e disponibilização de APIs.
+Na arquitetura cliente-servidor, o cliente envia requisições HTTP ao servidor por meio de uma API REST. O servidor processa a solicitação, consulta o banco de dados quando necessário e retorna uma resposta ao cliente.
+
+Na requisição GET /api/transacoes/:
+- Recurso: transações.
+- Verbo HTTP: GET (consultar).
+- Formato da resposta: JSON.
+- Status code de sucesso: 200 OK.
+
+6-a) O que significa relacionamento 1:N e onde fica a ForeignKey?
+1:N significa um para muitos.
+
+Isso quer dizer que um registro de uma tabela pode estar relacionado a vários registros de outra tabela.
+
+No projeto financas:
+- Um usuário pode ter várias transações.
+- Uma transação pertence a um único usuário.
+- Uma categoria pode ter várias transações.
+- Uma transação pertence a uma única categoria.
+A ForeignKey fica no model do lado N, ou seja, no model Transacao.
+
+Por quê? Porque cada transação precisa guardar a referência ao usuário e à categoria aos quais pertence.
+b) O que acontece quando um usuário é apagado usando CASCADE?
+Quando utilizamos on_delete=models.CASCADE, ao excluir um usuário, todas as transações relacionadas a ele também são excluídas automaticamente.
+Ou seja, a exclusão do registro principal provoca a exclusão dos registros dependentes.
+
+c) Diferença entre makemigrations e migrate
+Os dois comandos trabalham com as alterações dos models, mas possuem funções diferentes.
+Comando	Função
+makemigrations	Cria os arquivos de migração com base nas alterações dos models.
+migrate	Aplica essas migrações ao banco de dados.
+
+7-O Serializer no Django REST Framework é responsável por converter os dados entre os objetos do banco de dados e o formato JSON, permitindo a comunicação entre o sistema e a API.
+Ele funciona em dois sentidos:
+1. Quando a API responde (objeto do banco para JSON)
+Quando a API busca informações no banco de dados, o serializer transforma os objetos em dados no formato JSON, que podem ser enviados ao usuário ou a outro sistema.
+Exemplo: ao consultar os usuários cadastrados, o serializer transforma os registros do banco em informações organizadas em JSON, facilitando a leitura e o consumo pela API.
+
+2. Quando a API recebe dados (JSON para objeto)
+Quando a API recebe informações em JSON, o serializer faz o processo inverso: verifica os dados recebidos, valida se estão corretos e os transforma em objetos que podem ser salvos no banco de dados.
+
+Por exemplo, ao cadastrar um novo usuário, o serializer verifica se os campos obrigatórios foram preenchidos e se os dados estão no formato correto.
+
+3. Por que trocamos o JsonResponse montado na mão pelo serializer?
+Porque montar um JsonResponse manualmente exige que o programador organize e converta os dados por conta própria.
+
+Com o serializer, esse processo fica mais simples e organizado, pois ele:
+
+Converte automaticamente os objetos em JSON.
+
+Valida os dados recebidos.
+
+Facilita a criação e atualização de registros.
+
+Evita repetição de código.
+
+Torna a API mais padronizada e segura.
+
+4. Para que servem o is_valid() e o serializer.errors?
+- is_valid(): verifica se os dados recebidos pela API são válidos, conferindo os campos obrigatórios, tipos de dados e outras regras de validação. Retorna verdadeiro se os dados estiverem corretos e falso caso contrário.
+
+- serializer.errors: apresenta os erros encontrados durante a validação, indicando quais campos estão incorretos e o motivo do problema.
+
+Exemplo: se o usuário tentar cadastrar uma informação sem preencher um campo obrigatório, o is_valid() retornará falso e o serializer.errors mostrará qual campo está faltando.
+
+
+
+
+8-
+1. Diferença entre @api_view e ModelViewSet com Router
+@api_view (views com funções)
+
+É uma forma de criar views utilizando funções. O programador precisa definir manualmente quais métodos HTTP serão aceitos (GET, POST, PUT e DELETE) e escrever a lógica de cada operação.
+
+Oferece maior controle sobre cada requisição.
+
+Exige mais código e implementação manual das operações.
+
+É indicado quando precisamos de uma rota específica ou de uma lógica mais personalizada.
+
+ModelViewSet com Router
+
+É uma forma mais automática de criar APIs utilizando classes. O ModelViewSet já oferece as operações básicas de um CRUD, como listar, consultar, cadastrar, atualizar e excluir registros.
+
+O Router cria automaticamente as rotas correspondentes às operações.
+
+Reduz a quantidade de código.
+
+Aproveita os métodos e comportamentos já disponibilizados pelo Django REST Framework.
+
+É indicado quando trabalhamos com operações comuns de cadastro, consulta, atualização e exclusão de dados.
+
+2. Rota GET /api/usuarios//saldo/
+Essa rota não é um CRUD puro porque não realiza uma operação básica de cadastro, consulta, atualização ou exclusão de um registro. Ela executa uma lógica de negócio para calcular e retornar o saldo de um usuário.
+
+Como o saldo seria calculado?
+
+O sistema buscaria todas as transações relacionadas ao usuário informado e somaria os valores das receitas e despesas.
+
+As receitas aumentam o saldo.
+
+As despesas diminuem o saldo.
+
+Assim, o saldo final seria o resultado da soma das receitas menos a soma das despesas do usuário.
+
+Qual recurso do ViewSet utilizaríamos?
+
+Utilizaríamos o recurso @action do Django REST Framework.
+
+Com ele, podemos criar uma rota personalizada dentro de um ModelViewSet, além das rotas padrão do CRUD.
+
+Nesse caso, utilizaríamos o @action configurado com o método GET e o parâmetro detail=True, pois a consulta depende do ID de um usuário específico.
+
+
+9-a) Diferença entre imagem e container
+Imagem: é um modelo que contém tudo o que é necessário para executar uma aplicação, como arquivos, dependências e configurações. Funciona como uma receita.
+
+Container: é a execução dessa imagem. É como se fosse a aplicação funcionando de verdade, utilizando os recursos definidos na imagem.
+
+Exemplo: a imagem do PostgreSQL contém o necessário para executar o banco de dados. Quando iniciamos essa imagem, criamos um container com o PostgreSQL em funcionamento.
+
+b) Papel do Dockerfile e do docker-compose.yml
+- Dockerfile: é o arquivo que contém as instruções para construir uma imagem Docker. Nele definimos, por exemplo, a versão do ambiente, as dependências e os comandos necessários para preparar a aplicação.
+
+- docker-compose.yml: é o arquivo responsável por organizar e executar os serviços do projeto. Nele podemos configurar a aplicação e o banco de dados PostgreSQL, definindo portas, volumes, redes e variáveis de ambiente.
+
+Exemplo no projeto finanças: o Dockerfile prepara a aplicação, enquanto o docker-compose.yml organiza a execução da aplicação junto com o PostgreSQL.
+
+c) Diferença entre .env e .env.example e por que o .env não vai para o GitHub
+.env: é o arquivo que contém as configurações reais do projeto, como senhas, usuários, portas e dados de conexão com o banco de dados.
+
+.env.example: é um modelo do arquivo .env, contendo os nomes das variáveis necessárias, mas sem informações pessoais ou senhas reais.
+
+O arquivo .env não deve ser enviado para o GitHub porque pode conter informações confidenciais, como senhas do banco de dados e credenciais de acesso. Se essas informações forem expostas, outras pessoas poderão utilizá-las indevidamente.
+
+Já o .env.example pode ser enviado ao GitHub para que outros desenvolvedores saibam quais configurações precisam criar para executar o projeto.
+
+d) Como o Docker resolve o problema do "na minha máquina funciona"?
+O Docker resolve esse problema porque permite criar um ambiente padronizado para executar a aplicação, incluindo suas dependências, versões e configurações.
+
+Assim, todos os desenvolvedores podem utilizar os mesmos containers, com as mesmas versões de ferramentas e serviços, independentemente do sistema operacional ou das configurações de seus computadores.
+
+No projeto finanças, por exemplo, o Docker permite que a aplicação e o PostgreSQL sejam executados de maneira organizada e padronizada em diferentes máquinas.
+
+
+
+
